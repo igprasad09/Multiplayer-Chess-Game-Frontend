@@ -9,12 +9,13 @@ import {
 import axios from "axios";
 import GameOver from "../components/GameOver";
 import ChessGame from "../components/ChessGame";
-import socket from "../services/socket";
+import socket, { disconnectSocket } from "../services/socket";
 import playSound from "../hooks/playSound";
 import { useRef, useState } from "react";
 import { useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 import { LiveChatBox } from "../components/LiveChatBox";
+import { useBlocker } from "react-router-dom";
 
 function GamePage() {
   const [turn, setTurn] = useAtom(turnAtom);
@@ -26,6 +27,10 @@ function GamePage() {
 
   const movesRef = useRef(null);
   const intervalRef = useRef(null);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      currentLocation.pathname !== nextLocation.pathname
+  );
 
   useEffect(()=>{
      if(movesRef.current){
@@ -94,10 +99,22 @@ function GamePage() {
         }
       }, 1000);
     }
-    //clean up the interval when the component unmounts:
+
     useEffect(() => {
-      return () => clearInterval(intervalRef.current);
-    }, []);
+    if (blocker.state === "blocked") {
+      const leave = window.confirm("Do you want to leave the game?");
+      if (leave) {
+        disconnectSocket();
+        blocker.proceed();
+      } else {
+        blocker.reset();
+      }
+    }
+  }, [blocker]);
+
+   useEffect(() => {
+    return () => clearInterval(intervalRef.current);
+  }, []);
 
   return (
     <div className="flex justify-center bg-neutral-800 h-screen items-center transition duration-300 ease-in-out">

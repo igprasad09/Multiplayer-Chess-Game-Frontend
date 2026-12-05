@@ -32,6 +32,16 @@ export function Friends() {
       });
   }
 
+  function sendChallege(friendUserId){
+     socket.emit("sendChallenge", {
+       friendUserId
+     }, (response)=>{
+        toast(response.message, {
+          icon: '🙃',
+        });
+     });
+  }
+
   function handleRejectFriendRequest(userId) {
     socket.emit("rejectFriendRequest", {userId}, (response)=>{
         if(response.success){
@@ -135,7 +145,7 @@ export function Friends() {
                         </button>
                       ): (
                         //challenge
-                         <button className="flex items-center gap-2 rounded cursor-pointer bg-green-600 px-3 py-1 font-bold hover:bg-green-700 transition-colors">
+                         <button onClick={()=>sendChallege(user.userId)} className="flex items-center gap-2 rounded cursor-pointer bg-green-600 px-3 py-1 font-bold hover:bg-green-700 transition-colors">
                             <Swords size={16} />
                             Challenge
                           </button>
